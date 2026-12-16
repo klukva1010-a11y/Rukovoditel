@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>THE WALKING COLLECTION — Трекер Азамата</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0b09;
+      --bg-card: #141612;
+      --bg-card-hover: #1b1e18;
+      --border-rust: #36332a;
+      --border-blood: #7a1616;
+      --blood: #b81d1d;
+      --blood-bright: #e02828;
+      --ammo: #d4a347;
+      --ammo-dim: #8c6928;
+      --bone: #e8e4d9;
+      --ash: #8f8b80;
+      --toxic: #6a8d39;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(184, 29, 29, 0.16) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(212, 163, 71, 0.08) 0%, transparent 45%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+      color: var(--bone);
+      font-family: 'Roboto Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    /* Grunge Header */
+    .header {
+      background: linear-gradient(180deg, #161713 0%, #0d0e0b 100%);
+      border-bottom: 2px solid var(--border-rust);
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-block h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 21px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--bone);
+      line-height: 1.05;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+
+    .title-block h1 span {
+      color: var(--blood-bright);
+    }
+
+    .rank-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ash);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-top: 3px;
+    }
+
+    .ammo-box {
+      background: linear-gradient(135deg, #211b10 0%, #14110a 100%);
+      border: 1px solid var(--ammo-dim);
+      border-radius: 6px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: inset 0 0 12px rgba(212, 163, 71, 0.15);
+      flex-shrink: 0;
+    }
+
+    .ammo-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ammo);
+      line-height: 1;
+    }
+
+    .ammo-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--ash);
+      letter-spacing: 0.8px;
+    }
+
+    /* Barbed wire divider */
+    .barbed-wire {
+      width: 100%;
+      height: 10px;
+      margin-top: 10px;
+      opacity: 0.55;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'%3E%3Cpath d='M0 5 L60 5 M12 1 L18 9 M18 1 L12 9 M42 1 L48 9 M48 1 L42 9' stroke='%236e6a5f' stroke-width='1.3' fill='none'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    /* Target Radar Card */
+    .radar-card {
+      background: linear-gradient(145deg, #191514 0%, #121310 100%);
+      border: 1px solid var(--border-blood);
+      border-left: 4px solid var(--blood-bright);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .radar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .date-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border-rust);
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: var(--bone);
+    }
+
+    .shift-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .shift-work {
+      background: rgba(184, 29, 29, 0.25);
+      border: 1px solid var(--blood);
+      color: #ff6b6b;
+    }
+
+    .shift-off {
+      background: rgba(106, 141, 57, 0.22);
+      border: 1px solid var(--toxic);
+      color: #a3d165;
+    }
+
+    .target-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--ash);
+    }
+
+    .target-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #fff;
+      letter-spacing: 0.8px;
+      margin: 2px 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .target-name .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--blood);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    .target-sub {
+      font-size: 13px;
+      color: var(--ash);
+    }
+
+    /* 7-day Forecast Strip */
+    .forecast-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-rust);
+    }
+
+    .day-cell {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-rust);
+      border-radius: 5px;
+      padding: 5px 2px;
+      text-align: center;
+      font-size: 10px;
+    }
+
+    .day-cell.active {
+      border-color: var(--ammo);
+      background: rgba(212, 163, 71, 0.14);
+    }
+
+    .day-cell.weekend {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+
+    .day-wd {
+      color: var(--ash);
+      text-transform: uppercase;
+      font-size: 9px;
+    }
+
+    .day-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 12px;
+      margin: 1px 0;
+    }
+
+    .day-lead {
+      font-weight: 700;
+      font-size: 9px;
+      padding: 1px 2px;
+      border-radius: 2px;
+    }
+
+    .lead-rinat { color: #ff7b7b; }
+    .lead-anton { color: #74c0fc; }
+
+    /* Weekend Overlay Card */
+    .weekend-screen {
+      display: none;
+      background: linear-gradient(160deg, #161813 0%, #0d0e0b 100%);
+      border: 2px solid var(--border-rust);
+      border-radius: 10px;
+      padding: 28px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+    }
+
+    .weekend-screen.visible {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .weekend-icon {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+
+    .weekend-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 32px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      color: var(--bone);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .weekend-sub {
+      font-size: 17px;
+      color: var(--blood-bright);
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border: none;
+      border-radius: 6px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-blood {
+      background: linear-gradient(180deg, #c92222 0%, #8f1414 100%);
+      color: #fff;
+      border: 1px solid #ff5252;
+      box-shadow: 0 4px 14px rgba(184, 29, 29, 0.45);
+    }
+
+    .btn-ammo {
+      background: linear-gradient(180deg, #d4a347 0%, #9e7426 100%);
+      color: #120f08;
+      border: 1px solid #f3ca78;
+    }
+
+    .btn-ghost {
+      background: #1b1d18;
+      color: var(--bone);
+      border: 1px solid var(--border-rust);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 10px;
+    }
+
+    .section-head h2 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--bone);
+    }
+
+    .progress-mini {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ammo);
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-rust);
+      border-radius: 7px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .task-card:hover {
+      background: var(--bg-card-hover);
+      border-color: #544e3f;
+    }
+
+    .task-card.done {
+      opacity: 0.55;
+      border-color: #252820;
+      background: #0f110d;
+    }
+
+    .task-card.done .task-text {
+      text-decoration: line-through;
+      color: var(--ash);
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 2px solid var(--blood);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(184, 29, 29, 0.1);
+    }
+
+    .task-card.done .check-box {
+      background: var(--blood);
+      border-color: var(--blood-bright);
+    }
+
+    .task-body {
+      flex: 1;
+    }
+
+    .task-text {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--bone);
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: var(--ash);
+      margin-top: 3px;
+    }
+
+    .task-reward {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ammo);
+      background: rgba(212, 163, 71, 0.12);
+      border: 1px solid rgba(212, 163, 71, 0.35);
+      padding: 4px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    /* Boss Cards */
+    .boss-card {
+      background: linear-gradient(145deg, #1b1313 0%, #121310 100%);
+      border: 1px solid var(--border-blood);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+      user-select: none;
+    }
+
+    .boss-card.defeated {
+      opacity: 0.6;
+      border-color: var(--border-rust);
+      background: #10110e;
+    }
+
+    .boss-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .boss-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 19px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .boss-desc {
+      font-size: 13px;
+      color: var(--ash);
+      margin-top: 2px;
+    }
+
+    .hp-bar-wrap {
+      width: 100%;
+      height: 14px;
+      background: #080907;
+      border: 1px solid #3a2222;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0;
+      position: relative;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7a1212 0%, #e02828 100%);
+      transition: width 0.15s ease;
+    }
+
+    .hp-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    /* Shop Grid */
+    .shop-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shop-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-rust);
+      border-radius: 8px;
+      padding: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shop-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      text-transform: uppercase;
+      color: var(--bone);
+      letter-spacing: 0.4px;
+    }
+
+    .shop-desc {
+      font-size: 13px;
+      color: var(--ash);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Quotes Soundboard */
+    .quote-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .quote-btn {
+      background: #151713;
+      border: 1px solid var(--border-rust);
+      border-left: 3px solid var(--ammo);
+      border-radius: 6px;
+      padding: 12px;
+      text-align: left;
+      color: var(--bone);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quote-btn:active {
+      background: #222019;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0e100c;
+      border-top: 2px solid var(--border-rust);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--ash);
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-btn span.ico {
+      font-size: 18px;
+    }
+
+    .nav-btn.active {
+      color: var(--blood-bright);
+      background: rgba(184, 29, 29, 0.12);
+      border-top: 2px solid var(--blood-bright);
+      margin-top: -2px;
+    }
+
+    /* Tab Views */
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Toast / Quote Popup */
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #1a1111;
+      border: 2px solid var(--blood-bright);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      z-index: 90;
+      width: calc(100% - 28px);
+      max-width: 520px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ammo);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .toast-msg {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #151713;
+      border: 2px solid var(--blood-bright);
+      border-radius: 10px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.95);
+    }
+
+    .modal-stamp {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--blood-bright);
+      border: 1px solid var(--blood-bright);
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--bone);
+      background: #0d0e0b;
+      border: 1px dashed var(--border-rust);
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Input form */
+    .add-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .input-dark {
+      flex: 1;
+      background: #0d0e0b;
+      border: 1px solid var(--border-rust);
+      color: var(--bone);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: 'Roboto Condensed', sans-serif;
+      font-size: 14px;
+    }
+
+    .input-dark:focus {
+      outline: none;
+      border-color: var(--ammo);
+    }
+
+    /* Simulator Bar */
+    .sim-panel {
+      margin-top: 22px;
+      background: #10120e;
+      border: 1px dashed var(--border-rust);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .sim-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ash);
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sim-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sim-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: #1a1c17;
+      border: 1px solid var(--border-rust);
+      color: var(--bone);
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .sim-chip.active {
+      border-color: var(--ammo);
+      color: var(--ammo);
+    }
+
+    /* Floating damage */
+    .dmg-float {
+      position: fixed;
+      font-family: 'Oswald', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff4d4d;
+      text-shadow: 0 2px 6px #000;
+      pointer-events: none;
+      z-index: 120;
+      animation: floatUp 0.75s ease-out forwards;
+    }
+
+    .shake {
+      animation: shakeAnim 0.25s ease;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-0.5deg); }
+      75% { transform: translateX(6px) rotate(0.5deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-item {
+      font-size: 13px;
+      padding: 9px 11px;
+      background: #121410;
+      border-left: 2px solid var(--blood);
+      border-radius: 4px;
+      margin-bottom: 6px;
+      color: var(--ash);
+    }
+
+    .log-item strong {
+      color: var(--bone);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="brand-row">
+      <div class="title-block">
+        <h1>THE WALKING <span>П*ЗДЮЛИ</span></h1>
+        <div class="rank-badge" id="rankLabel">РАНГ: КОМЕНДАНТ ВЗЫСКАНИЯ</div>
+      </div>
+      <div class="ammo-box">
+        <div>
+          <div class="ammo-count" id="ammoCount">0</div>
+          <div class="ammo-label">Патронов</div>
+        </div>
+        <span style="font-size: 20px;">🔫</span>
+      </div>
+    </div>
+    <div class="barbed-wire"></div>
+  </header>
+
+  <!-- Toast Popup -->
+  <div class="toast" id="toast">
+    <div class="toast-label" id="toastLabel">ЦИТАТА ДНЯ</div>
+    <div class="toast-msg" id="toastMsg">Ринат, голову включи</div>
+  </div>
+
+  <main class="container">
+    <!-- Radar / Shift Card -->
+    <section class="radar-card" id="radarCard">
+      <div class="radar-top">
+        <span class="date-pill" id="currentDateText">Понедельник, 4 января 2027</span>
+        <span class="shift-status shift-work" id="azamatStatusBadge">АЗАМАТ: 5/2 • ОХОТА</span>
+      </div>
+      <div class="target-title">Сегодня на смене (2/2) под прицелом:</div>
+      <div class="target-name" id="activeLeadName">
+        РИНАТ <span class="tag">СМЕНА 1/2</span>
+      </div>
+      <div class="target-sub" id="nextLeadHint">Завтра тоже Ринат. Послезавтра заступает Антон.</div>
+
+      <div class="forecast-strip" id="forecastStrip"></div>
+    </section>
+
+    <!-- Weekend Full Screen Block -->
+    <section class="weekend-screen" id="weekendScreen">
+      <div class="weekend-icon">🥃🧟‍♂️</div>
+      <div class="weekend-title">АЗАМАТ ОТДЫХАЕТ</div>
+      <div class="weekend-sub">(но всё равно может дать пиздюлей)</div>
+      <p style="color: var(--ash); font-size: 14px; margin-bottom: 18px;">
+        По графику 5/2 сегодня законный выходной. Взыскание как-нибудь само выживет до понедельника.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-blood btn-full" onclick="overrideWeekend()">
+          🔥 Всё равно ворваться и раздать пиздюлей
+        </button>
+        <button class="btn btn-ghost btn-full" onclick="fireRandomQuote()">
+          📢 Кинуть дежурную фразу в пустоту
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <div id="workArea">
+      <!-- TAB 1: DAILIES -->
+      <section class="tab-view active" id="tab-dailies">
+        <div class="section-head">
+          <h2>🎯 План по доёбам на смену</h2>
+          <span class="progress-mini" id="dailyProgress">0 / 0</span>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <div class="add-box">
+          <input type="text" id="customTaskInput" class="input-dark" placeholder="Добавить свой доёб для дежурного..." maxlength="90" />
+          <button class="btn btn-blood btn-sm" onclick="addCustomTask()">+ Добавить</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: BOSSES -->
+      <section class="tab-view" id="tab-bosses">
+        <div class="section-head">
+          <h2>🧟 Орда и Боссы дня</h2>
+          <span class="progress-mini">ЖМИ ЧТОБЫ БИТЬ</span>
+        </div>
+        <div id="bossList"></div>
+      </section>
+
+      <!-- TAB 3: SHOP -->
+      <section class="tab-view" id="tab-shop">
+        <div class="section-head">
+          <h2>🔫 Арсенал (Магазин наград)</h2>
+          <span class="progress-mini" id="shopTargetHint">Цель: Ринат</span>
+        </div>
+        <div class="shop-grid" id="shopList"></div>
+      </section>
+
+      <!-- TAB 4: QUOTES & LOG -->
+      <section class="tab-view" id="tab-quotes">
+        <div class="section-head">
+          <h2>📢 Золотой фонд цитат Азамата</h2>
+          <span class="progress-mini">ТАП = ОГОНЬ</span>
+        </div>
+        <div class="quote-grid" id="quoteGrid"></div>
+
+        <div class="section-head" style="margin-top: 22px;">
+          <h2>📜 Журнал расстрелов</h2>
+          <button class="btn btn-ghost btn-sm" onclick="clearLogs()">Очистить</button>
+        </div>
+        <div id="logList"></div>
+      </section>
+    </div>
+
+    <!-- Date / Shift Tester -->
+    <div class="sim-panel">
+      <div class="sim-title">
+        <span>🛠 Симулятор даты (тест смен)</span>
+        <span id="simModeLabel">Реальное время</span>
+      </div>
+      <div class="sim-btns">
+        <button class="sim-chip active" id="sim-real" onclick="setSimulatedDate(null)">Сегодня</button>
+        <button class="sim-chip" id="sim-rinat" onclick="setSimulatedDate('2027-01-04')">4 янв (Ринат)</button>
+        <button class="sim-chip" id="sim-anton" onclick="setSimulatedDate('2027-01-06')">6 янв (Антон)</button>
+        <button class="sim-chip" id="sim-sat" onclick="setSimulatedDate('2027-01-09')">Суббота (Вых)</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="dailies" onclick="switchTab('dailies', this)">
+      <span class="ico">🎯</span>
+      <span>Раздача</span>
+    </button>
+    <button class="nav-btn" data-tab="bosses" onclick="switchTab('bosses', this)">
+      <span class="ico">🧟</span>
+      <span>Орда</span>
+    </button>
+    <button class="nav-btn" data-tab="shop" onclick="switchTab('shop', this)">
+      <span class="ico">🔫</span>
+      <span>Арсенал</span>
+    </button>
+    <button class="nav-btn" data-tab="quotes" onclick="switchTab('quotes', this)">
+      <span class="ico">📢</span>
+      <span>Цитатник</span>
+    </button>
+  </nav>
+
+  <!-- Decree Modal -->
+  <div class="modal-backdrop" id="decreeModal">
+    <div class="modal-box">
+      <div class="modal-stamp">ПРИКАЗ ПРИВЕДЁН В ИСПОЛНЕНИЕ</div>
+      <div class="modal-title" id="modalTitle">ДОПОЛНИТЕЛЬНЫЕ ПИЗДЮЛИ</div>
+      <div class="modal-text" id="modalText"></div>
+      <div class="modal-actions">
+        <button class="btn btn-blood btn-full" onclick="shareDecreeToTelegram()">
+          ✈️ Отправить приказ в Telegram
+        </button>
+        <button class="btn btn-ghost btn-full" onclick="closeModal()">
+          Закрыть (пусть боится)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Telegram WebApp Init
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try {
+        tg.setHeaderColor('#0a0b09');
+        tg.setBackgroundColor('#0a0b09');
+      } catch (e) {}
+    }
+
+    function haptic(style = 'medium') {
+      if (tg && tg.HapticFeedback) {
+        try {
+          tg.HapticFeedback.impactOccurred(style);
+        } catch (e) {}
+      }
+    }
+
+    // Constants & Data
+    const QUOTES = [
+      "Ринат, ты ко мне приходишь по хуйне.",
+      "Ринат, голову включи.",
+      "Иди отсюда.",
+      "Щас поедешь на Советскую.",
+      "Опять ты.",
+      "Ринат, отъебись, а."
+    ];
+
+    const RANKS = [
+      { minXp: 0, title: "ВЫЖИВШИЙ С БЕЙСБОЛЬНОЙ БИТОЙ" },
+      { minXp: 150, title: "КОМЕНДАНТ ОТДЕЛА ВЗЫСКАНИЯ" },
+      { minXp: 400, title: "НИГАН С СОВЕТСКОЙ" },
+      { minXp: 800, title: "ПОВЕЛИТЕЛЬ ОРДЫ И ДЕДЛАЙНОВ" },
+      { minXp: 1500, title: "АБСОЛЮТНЫЙ ПАЛАЧ КОЛЛЕКШЕНА" }
+    ];
+
+    // Anchor: Jan 4, 2027 & Jan 5, 2027 = Rinat; Jan 6, 2027 & Jan 7, 2027 = Anton
+    const ANCHOR_UTC = Date.UTC(2027, 0, 4);
+
+    let simulatedDateStr = null;
+    let weekendOverride = false;
+    let lastDecreeShareText = "";
+
+    // Persistent State
+    const STORAGE_KEY = 'twd_azamat_tracker_v1';
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        ammo: 60,
+        xp: 0,
+        completedByDate: {},
+        bossHpByDate: {},
+        customTasks: [],
+        logs: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Date & Shift Calculations
+    function getActiveDateObj() {
+      if (simulatedDateStr) {
+        const [y, m, d] = simulatedDateStr.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+    }
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getShiftInfo(dateObj) {
+      const targetUtc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffDays = Math.floor((targetUtc - ANCHOR_UTC) / (1000 * 60 * 60 * 24));
+      const mod = ((diffDays % 4) + 4) % 4;
+      const isRinat = (mod === 0 || mod === 1);
+      const shiftDay = (mod === 0 || mod === 2) ? 1 : 2;
+      const dayOfWeek = dateObj.getDay(); // 0 Sun, 6 Sat
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+
+      return {
+        lead: isRinat ? 'Ринат' : 'Антон',
+        leadDative: isRinat ? 'Ринату' : 'Антону',
+        leadAccusative: isRinat ? 'Рината' : 'Антона',
+        isRinat,
+        shiftDay,
+        isWeekend
+      };
+    }
+
+    function buildDailyTasks(shift) {
+      const L = shift.lead;
+      const LD = shift.leadDative;
+      const LA = shift.leadAccusative;
+
+      const base = [
+        {
+          id: 't_approve_no',
+          text: `Спросить, почему ${L} не согласовал задачу`,
+          meta: 'Классика: сделать максимально недовольное лицо',
+          reward: 25
+        },
+        {
+          id: 't_approve_yes',
+          text: `Доебаться, почему ${L} вообще это со мной согласовывает`,
+          meta: 'Идеально делать сразу после предыдущего пункта',
+          reward: 30
+        },
+        {
+          id: 't_1759',
+          text: `Дать ${LD} задачу в 17:59 с дедлайном до 18:00`,
+          meta: '«Это нужно было сделать ещё вчера»',
+          reward: 40
+        },
+        {
+          id: 't_sukhov',
+          text: shift.isRinat
+            ? 'Отправить Рината решать вопрос к Дмитрию Сухову'
+            : 'Отправить Антона разгребать косяки, а заодно передать привет Сухову',
+          meta: 'Уровень выживания: Хардкор',
+          reward: 45
+        },
+        {
+          id: 't_logic',
+          text: `Заставить ${LA} включить логику и голову`,
+          meta: 'Фраза-триггер: «Голову включи, а!»',
+          reward: 25
+        },
+        {
+          id: 't_chat_ping',
+          text: `Написать ${LD} в чат «Зайди ко мне» и молчать 10 минут`,
+          meta: 'Пусть попотеет и вспомнит все грехи за неделю',
+          reward: 30
+        },
+        {
+          id: 't_excel',
+          text: `Потребовать от ${LA} срочную сводку в Excel, которую никто не откроет`,
+          meta: 'С разбивкой по бакетам, часам и фазам луны',
+          reward: 35
+        }
+      ];
+
+      const custom = state.customTasks.map((ct, idx) => ({
+        id: `custom_${idx}`,
+        text: ct.replace(/\{имя\}/gi, L),
+        meta: 'Личный приказ коменданта',
+        reward: 30
+      }));
+
+      return [...base, ...custom];
+    }
+
+    function buildBosses(shift) {
+      const LA = shift.leadAccusative;
+      return [
+        {
+          id: 'boss_gap',
+          name: 'ОРДА ПРОСРОЧКИ (GAP ГОРИТ)',
+          desc: `Сборы падают, ${shift.lead} ищет оправдания. Вбей план обратно в зелёную зону.`,
+          maxHp: 100,
+          reward: 90
+        },
+        {
+          id: 'boss_sukhov',
+          name: 'РЕЙД К ДМИТРИЮ СУХОВУ',
+          desc: `Бюрократический апокалипсис. Отправь ${LA} на передовую и прикрой матом.`,
+          maxHp: 120,
+          reward: 110
+        },
+        {
+          id: 'boss_friday',
+          name: 'ВЕЧЕРНИЙ ОТЧЁТ В 21:55',
+          desc: 'Смена почти кончилась, но цифры сами себя не сойдутся.',
+          maxHp: 80,
+          reward: 75
+        }
+      ];
+    }
+
+    function buildShopItems(shift) {
+      const LD = shift.leadDative;
+      const LA = shift.leadAccusative;
+      return [
+        {
+          id: 's_free_hit',
+          title: `Дополнительные пиздюли ${LD} просто так`,
+          desc: 'Без повода и объяснений. Чисто для профилактики и тонуса.',
+          cost: 50,
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.
+ПРИКАЗ: Получить внеочередных профилактических пиздюлей без объяснения причин.
+ОСНОВАНИЕ: Азамату так захотелось.`
+        },
+        {
+          id: 's_1759',
+          title: `Срочный отчёт в 21:55 для ${LA}`,
+          desc: 'Когда рюкзак уже собран, а такси почти подъехало.',
+          cost: 75,
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.
+ПРИКАЗ: Срочно собрать аналитику за весь месяц до конца смены (осталось 5 минут).
+СТАТУС: Горит.`
+        },
+        {
+          id: 's_redo',
+          title: `«Переделай» без объяснения причин`,
+          desc: 'Отклонить любую работу с формулировкой «Мне не нравится, включи голову».',
+          cost: 90,
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.
+ПРИКАЗ: Всё хуйня, переделывай. Голову включи, потом приходи.`
+        },
+        {
+          id: 's_sukhov',
+          title: 'Командировка к Дмитрию Сухову',
+          desc: 'Отправить Рината лично согласовывать спорный вопрос с Димой.',
+          cost: 120,
+          decree: `КОМУ: РИНАТУ (даже если не твоя смена — разберёшься).
+ПРИКАЗ: Иди к Дмитрию Сухову и реши вопрос. Без результата не возвращайся.`
+        },
+        {
+          id: 's_combo',
+          title: 'Двойной доёб Шрёдингера',
+          desc: `Выебать ${LA} за то, что не согласовал, и сразу за то, что пришёл согласовывать.`,
+          cost: 160,
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.
+ПРИКАЗ: 1) Почему не согласовал?! 2) Нахуя ты вообще ко мне с этим приходишь?! Иди отсюда.`
+        },
+        {
+          id: 's_sovetskaya',
+          title: 'Путёвка на Советскую (в один конец)',
+          desc: 'Ультимативная чёрная метка для особо одарённых.',
+          cost: 250,
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.
+ПРИКАЗ: Собирай вещи, щас поедешь на Советскую. Последнее предупреждение.`
+        }
+      ];
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg, label = 'АЗАМАТ ГОВОРИТ:') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastLabel').textContent = label;
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function fireRandomQuote() {
+      haptic('medium');
+      const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      showToast(`«${q}»`, 'КАНОНИЧНАЯ ЦИТАТА');
+    }
+
+    function addLog(text) {
+      const now = new Date();
+      const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      state.logs.unshift({ time, text });
+      if (state.logs.length > 30) state.logs.pop();
+      saveState();
+      renderLogs();
+    }
+
+    function clearLogs() {
+      state.logs = [];
+      saveState();
+      renderLogs();
+    }
+
+    // Rendering
+    function renderAll() {
+      const dateObj = getActiveDateObj();
+      const dateKey = formatDateKey(dateObj);
+      const shift = getShiftInfo(dateObj);
+
+      // Update header stats
+      document.getElementById('ammoCount').textContent = state.ammo;
+      let currentRank = RANKS[0].title;
+      for (const r of RANKS) {
+        if (state.xp >= r.minXp) currentRank = r.title;
+      }
+      document.getElementById('rankLabel').textContent = `РАНГ: ${currentRank}`;
+
+      // Format Russian Date
+      const dateFormatted = dateObj.toLocaleDateString('ru-RU', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('currentDateText').textContent =
+        dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1);
+
+      // Azamat 5/2 status
+      const statusBadge = document.getElementById('azamatStatusBadge');
+      if (shift.isWeekend) {
+        statusBadge.textContent = 'АЗАМАТ: ВЫХОДНОЙ (5/2)';
+        statusBadge.className = 'shift-status shift-off';
+      } else {
+        statusBadge.textContent = 'АЗАМАТ: 5/2 • ОХОТА';
+        statusBadge.className = 'shift-status shift-work';
+      }
+
+      // Active 2/2 lead
+      document.getElementById('activeLeadName').innerHTML =
+        `${shift.lead.toUpperCase()} <span class="tag">СМЕНА ${shift.shiftDay}/2</span>`;
+
+      const tomorrow = new Date(dateObj);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowShift = getShiftInfo(tomorrow);
+      document.getElementById('nextLeadHint').textContent =
+        `Завтра на смене: ${tomorrowShift.lead} (${tomorrowShift.shiftDay}/2).` +
+        (tomorrowShift.isWeekend ? ' У Азамата завтра выходной.' : '');
+
+      // Render 7-day strip
+      renderForecast(dateObj);
+
+      // Weekend toggle logic
+      const weekendScreen = document.getElementById('weekendScreen');
+      const workArea = document.getElementById('workArea');
+      if (shift.isWeekend && !weekendOverride) {
+        weekendScreen.classList.add('visible');
+        workArea.style.display = 'none';
+      } else {
+        weekendScreen.classList.remove('visible');
+        workArea.style.display = 'block';
+      }
+
+      // Render Tabs
+      renderDailies(dateKey, shift);
+      renderBosses(dateKey, shift);
+      renderShop(shift);
+      renderQuotes();
+      renderLogs();
+    }
+
+    function renderForecast(baseDate) {
+      const strip = document.getElementById('forecastStrip');
+      strip.innerHTML = '';
+      const wdNames = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(baseDate);
+        d.setDate(baseDate.getDate() + i);
+        const s = getShiftInfo(d);
+
+        const cell = document.createElement('div');
+        cell.className = 'day-cell' + (i === 0 ? ' active' : '') + (s.isWeekend ? ' weekend' : '');
+        cell.innerHTML = `
+          <div class="day-wd">${wdNames[d.getDay()]}</div>
+          <div class="day-num">${d.getDate()}</div>
+          <div class="day-lead ${s.isRinat ? 'lead-rinat' : 'lead-anton'}">${s.isRinat ? 'РИН' : 'АНТ'}</div>
+        `;
+        strip.appendChild(cell);
+      }
+    }
+
+    function renderDailies(dateKey, shift) {
+      const list = document.getElementById('taskList');
+      const tasks = buildDailyTasks(shift);
+      const completed = state.completedByDate[dateKey] || [];
+
+      let doneCount = 0;
+      list.innerHTML = '';
+
+      tasks.forEach(task => {
+        const isDone = completed.includes(task.id);
+        if (isDone) doneCount++;
+
+        const card = document.createElement('div');
+        card.className = 'task-card' + (isDone ? ' done' : '');
+        card.onclick = () => toggleTask(dateKey, task);
+        card.innerHTML = `
+          <div class="check-box">${isDone ? '✓' : ''}</div>
+          <div class="task-body">
+            <div class="task-text">${task.text}</div>
+            <div class="task-meta">${task.meta}</div>
+          </div>
+          <div class="task-reward">+${task.reward} 🔫</div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('dailyProgress').textContent = `${doneCount} / ${tasks.length}`;
+    }
+
+    function toggleTask(dateKey, task) {
+      if (!state.completedByDate[dateKey]) state.completedByDate[dateKey] = [];
+      const arr = state.completedByDate[dateKey];
+      const idx = arr.indexOf(task.id);
+
+      if (idx === -1) {
+        arr.push(task.id);
+        state.ammo += task.reward;
+        state.xp += task.reward;
+        haptic('heavy');
+        const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+        showToast(`«${q}» (+${task.reward} патронов)`, 'ЗАДАЧА ВЫПОЛНЕНА');
+        addLog(`Выполнено: <strong>${task.text}</strong> (+${task.reward} 🔫)`);
+      } else {
+        arr.splice(idx, 1);
+        state.ammo = Math.max(0, state.ammo - task.reward);
+        state.xp = Math.max(0, state.xp - task.reward);
+        haptic('light');
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function addCustomTask() {
+      const input = document.getElementById('customTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.customTasks.push(val);
+      input.value = '';
+      haptic('medium');
+      saveState();
+      renderAll();
+      showToast('Новый доёб добавлен в арсенал!', 'ГОТОВО');
+    }
+
+    function renderBosses(dateKey, shift) {
+      const container = document.getElementById('bossList');
+      const bosses = buildBosses(shift);
+      if (!state.bossHpByDate[dateKey]) state.bossHpByDate[dateKey] = {};
+
+      container.innerHTML = '';
+      bosses.forEach(b => {
+        if (state.bossHpByDate[dateKey][b.id] === undefined) {
+          state.bossHpByDate[dateKey][b.id] = b.maxHp;
+        }
+        const hp = state.bossHpByDate[dateKey][b.id];
+        const isDead = hp <= 0;
+        const pct = Math.max(0, Math.round((hp / b.maxHp) * 100));
+
+        const card = document.createElement('div');
+        card.className = 'boss-card' + (isDead ? ' defeated' : '');
+        card.innerHTML = `
+          <div class="boss-top">
+            <div>
+              <div class="boss-name">${b.name}</div>
+              <div class="boss-desc">${b.desc}</div>
+            </div>
+            <div class="task-reward">+${b.reward} 🔫</div>
+          </div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill" style="width: ${pct}%"></div>
+            <div class="hp-text">${isDead ? 'ОРДА РАЗЪЁБАНА' : `HP: ${hp} / ${b.maxHp}`}</div>
+          </div>
+          <button class="btn ${isDead ? 'btn-ghost' : 'btn-blood'} btn-full" ${isDead ? 'disabled' : ''}>
+            ${isDead ? '✅ Угроза устранена на сегодня' : '🏏 Въебать битой Люсиль (-20 HP)'}
+          </button>
+        `;
+
+        if (!isDead) {
+          card.querySelector('button').onclick = (e) => hitBoss(e, dateKey, b, card);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function hitBoss(event, dateKey, boss, cardEl) {
+      const dmg = 20;
+      let hp = state.bossHpByDate[dateKey][boss.id];
+      if (hp <= 0) return;
+
+      hp = Math.max(0, hp - dmg);
+      state.bossHpByDate[dateKey][boss.id] = hp;
+      haptic('heavy');
+
+      // Visual feedback
+      cardEl.classList.remove('shake');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('shake');
+
+      const float = document.createElement('div');
+      float.className = 'dmg-float';
+      float.textContent = `-${dmg} HP`;
+      const rect = event.target.getBoundingClientRect();
+      float.style.left = `${rect.left + rect.width / 2 - 30}px`;
+      float.style.top = `${rect.top - 10}px`;
+      document.body.appendChild(float);
+      setTimeout(() => float.remove(), 750);
+
+      if (hp === 0) {
+        state.ammo += boss.reward;
+        state.xp += boss.reward;
+        showToast(`Босс «${boss.name}» уничтожен! +${boss.reward} патронов`, 'ПОБЕДА');
+        addLog(`Зачищен босс: <strong>${boss.name}</strong> (+${boss.reward} 🔫)`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function renderShop(shift) {
+      document.getElementById('shopTargetHint').textContent = `Цель: ${shift.lead}`;
+      const grid = document.getElementById('shopList');
+      const items = buildShopItems(shift);
+      grid.innerHTML = '';
+
+      items.forEach(item => {
+        const canBuy = state.ammo >= item.cost;
+        const row = document.createElement('div');
+        row.className = 'shop-item';
+        row.innerHTML = `
+          <div>
+            <div class="shop-title">${item.title}</div>
+            <div class="shop-desc">${item.desc}</div>
+          </div>
+          <button class="btn ${canBuy ? 'btn-ammo' : 'btn-ghost'} btn-sm" style="flex-shrink:0;">
+            ${item.cost} 🔫
+          </button>
+        `;
+        row.querySelector('button').onclick = () => buyItem(item);
+        grid.appendChild(row);
+      });
+    }
+
+    function buyItem(item) {
+      if (state.ammo < item.cost) {
+        haptic('light');
+        showToast(`Не хватает патронов! Иди доеби кого-нибудь в дейликах.`, 'ПУСТОЙ МАГАЗИН');
+        return;
+      }
+
+      state.ammo -= item.cost;
+      state.xp += Math.round(item.cost / 2);
+      haptic('heavy');
+      saveState();
+      renderAll();
+
+      addLog(`Куплено: <strong>${item.title}</strong> (-${item.cost} 🔫)`);
+
+      // Open Decree Modal
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalText').innerText = item.decree;
+      lastDecreeShareText = `🧟‍♂️ ПРИКАЗ ОТ АЗАМАТА:
+
+${item.decree}`;
+      document.getElementById('decreeModal').classList.add('open');
+    }
+
+    function shareDecreeToTelegram() {
+      const encoded = encodeURIComponent(lastDecreeShareText);
+      const url = `https://t.me/share/url?url=&text=${encoded}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('decreeModal').classList.remove('open');
+    }
+
+    function renderQuotes() {
+      const grid = document.getElementById('quoteGrid');
+      grid.innerHTML = '';
+      QUOTES.forEach(q => {
+        const btn = document.createElement('button');
+        btn.className = 'quote-btn';
+        btn.innerHTML = `<span>«${q}»</span><span style="color: var(--ammo);">🔊</span>`;
+        btn.onclick = () => {
+          haptic('medium');
+          showToast(`«${q}»`, 'ВЫСТРЕЛ В УПОР');
+          lastDecreeShareText = `💬 Азамат:
+«${q}»`;
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('logList');
+      if (!state.logs.length) {
+        list.innerHTML = '<div style="color: var(--ash); font-size: 13px;">Пока тихо. Никто ещё не отхватил.</div>';
+        return;
+      }
+      list.innerHTML = state.logs
+        .map(l => `<div class="log-item">[${l.time}] ${l.text}</div>`)
+        .join('');
+    }
+
+    // Navigation & Controls
+    function switchTab(tabId, btnEl) {
+      haptic('light');
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    function overrideWeekend() {
+      haptic('heavy');
+      weekendOverride = true;
+      showToast('Режим выходного взломан! Пощады не будет.', 'ОХОТА ОТКРЫТА');
+      renderAll();
+    }
+
+    function setSimulatedDate(dateStr) {
+      haptic('light');
+      simulatedDateStr = dateStr;
+      weekendOverride = false;
+
+      document.querySelectorAll('.sim-chip').forEach(c => c.classList.remove('active'));
+      if (!dateStr) {
+        document.getElementById('sim-real').classList.add('active');
+        document.getElementById('simModeLabel').textContent = 'Реальное время';
+      } else {
+        document.getElementById('simModeLabel').textContent = `Тест: ${dateStr}`;
+        if (dateStr === '2027-01-04') document.getElementById('sim-rinat').classList.add('active');
+        if (dateStr === '2027-01-06') document.getElementById('sim-anton').classList.add('active');
+        if (dateStr === '2027-01-09') document.getElementById('sim-sat').classList.add('active');
+      }
+      renderAll();
+    }
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
