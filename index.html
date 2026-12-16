@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>THE WALKING COLLECTION — Трекер Азамата</title>
+  <title>THE WALKING П*ЗДЮЛИ — Трекер Азамата v2.0</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Oswald:wght@500;600;700&family=Roboto+Condensed:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0a0b09;
-      --bg-card: #141612;
+      --bg-dark: #090a08;
+      --bg-card: #131511;
       --bg-card-hover: #1b1e18;
       --border-rust: #36332a;
       --border-blood: #7a1616;
       --blood: #b81d1d;
-      --blood-bright: #e02828;
-      --ammo: #d4a347;
+      --blood-bright: #ff2a2a;
+      --ammo: #e0ad48;
       --ammo-dim: #8c6928;
-      --bone: #e8e4d9;
+      --bone: #ece8dd;
       --ash: #8f8b80;
-      --toxic: #6a8d39;
+      --toxic: #749c3d;
     }
 
     * {
@@ -34,110 +34,265 @@
     body {
       background-color: var(--bg-dark);
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(184, 29, 29, 0.16) 0%, transparent 55%),
-        radial-gradient(circle at 85% 90%, rgba(212, 163, 71, 0.08) 0%, transparent 45%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+        radial-gradient(circle at 50% 0%, rgba(184, 29, 29, 0.2) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(224, 173, 72, 0.09) 0%, transparent 45%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 3px);
       color: var(--bone);
       font-family: 'Roboto Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Background Embers Canvas */
+    #embersCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.65;
+    }
+
+    /* Blood Vignette Flash Overlay */
+    #bloodFlash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 95;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 42%, rgba(210, 15, 15, 0.68) 100%);
+      transition: opacity 0.12s ease-out;
+    }
+
+    #bloodFlash.active {
+      opacity: 1;
+    }
+
+    /* Rage Mode Full Border Pulse */
+    body.rage-mode {
+      box-shadow: inset 0 0 38px rgba(255, 30, 30, 0.55);
+    }
+
+    body.rage-mode .header {
+      border-bottom-color: var(--blood-bright);
+      background: linear-gradient(180deg, #290d0d 0%, #120909 100%);
     }
 
     /* Grunge Header */
     .header {
       background: linear-gradient(180deg, #161713 0%, #0d0e0b 100%);
       border-bottom: 2px solid var(--border-rust);
-      padding: 14px 16px 12px;
+      padding: 12px 14px 10px;
       position: sticky;
       top: 0;
-      z-index: 40;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
+      z-index: 45;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
 
     .brand-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .title-block h1 {
       font-family: 'Oswald', sans-serif;
-      font-size: 21px;
-      letter-spacing: 1.5px;
+      font-size: 19px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       color: var(--bone);
       line-height: 1.05;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      text-shadow: 0 2px 8px rgba(0,0,0,0.95);
     }
 
     .title-block h1 span {
       color: var(--blood-bright);
+      display: inline-block;
+      animation: glitchText 5s infinite;
+    }
+
+    @keyframes glitchText {
+      0%, 94%, 100% { transform: skewX(0deg); text-shadow: 0 0 8px rgba(255,42,42,0.4); }
+      95% { transform: skewX(-12deg); text-shadow: -2px 0 #00ffff, 2px 0 #ff0000; }
+      96% { transform: skewX(10deg); text-shadow: 2px 0 #00ffff, -2px 0 #ff0000; }
+      97% { transform: skewX(0deg); }
     }
 
     .rank-badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--ash);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       margin-top: 3px;
     }
 
-    .ammo-box {
-      background: linear-gradient(135deg, #211b10 0%, #14110a 100%);
-      border: 1px solid var(--ammo-dim);
-      border-radius: 6px;
-      padding: 6px 12px;
+    .header-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: inset 0 0 12px rgba(212, 163, 71, 0.15);
+      gap: 7px;
       flex-shrink: 0;
+    }
+
+    .sound-btn {
+      background: #1a1c17;
+      border: 1px solid var(--border-rust);
+      color: var(--bone);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .sound-btn.on {
+      border-color: var(--toxic);
+      color: #b4e86b;
+      background: rgba(116, 156, 61, 0.14);
+    }
+
+    .sound-btn:active {
+      transform: scale(0.93);
+    }
+
+    .ammo-box {
+      background: linear-gradient(135deg, #241d11 0%, #14110a 100%);
+      border: 1px solid var(--ammo-dim);
+      border-radius: 6px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: inset 0 0 12px rgba(224, 173, 72, 0.18);
+    }
+
+    .ammo-box.pop {
+      animation: ammoPop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes ammoPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.18); border-color: #ffe08a; box-shadow: 0 0 16px rgba(224,173,72,0.6); }
+      100% { transform: scale(1); }
     }
 
     .ammo-count {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--ammo);
       line-height: 1;
     }
 
     .ammo-label {
-      font-size: 10px;
+      font-size: 9px;
       text-transform: uppercase;
       color: var(--ash);
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
     }
 
-    /* Barbed wire divider */
-    .barbed-wire {
-      width: 100%;
-      height: 10px;
-      margin-top: 10px;
-      opacity: 0.55;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='10' viewBox='0 0 60 10'%3E%3Cpath d='M0 5 L60 5 M12 1 L18 9 M18 1 L12 9 M42 1 L48 9 M48 1 L42 9' stroke='%236e6a5f' stroke-width='1.3' fill='none'/%3E%3C/svg%3E");
-      background-repeat: repeat-x;
+    /* Rage Meter Bar */
+    .rage-wrap {
+      margin-top: 9px;
+      background: #090a08;
+      border: 1px solid #332222;
+      border-radius: 4px;
+      height: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rage-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #9e1717,
+        #9e1717 8px,
+        #e02828 8px,
+        #e02828 16px
+      );
+      background-size: 22px 22px;
+      animation: stripeMove 1s linear infinite;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.rage-mode .rage-fill {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff2a2a,
+        #ff2a2a 8px,
+        #ff9900 8px,
+        #ff9900 16px
+      );
+    }
+
+    @keyframes stripeMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 22px 0; }
+    }
+
+    .rage-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #fff;
+      text-shadow: 0 1px 3px #000;
+      text-transform: uppercase;
     }
 
     .container {
       max-width: 560px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px 14px;
+      position: relative;
+      z-index: 5;
     }
 
     /* Target Radar Card */
     .radar-card {
-      background: linear-gradient(145deg, #191514 0%, #121310 100%);
+      background: linear-gradient(145deg, #1a1514 0%, #11130f 100%);
       border: 1px solid var(--border-blood);
       border-left: 4px solid var(--blood-bright);
       border-radius: 8px;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 14px;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Sniper Crosshair Watermark */
+    .crosshair-bg {
+      position: absolute;
+      right: -12px;
+      top: 18px;
+      width: 112px;
+      height: 112px;
+      opacity: 0.14;
+      pointer-events: none;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     .radar-top {
@@ -160,7 +315,7 @@
 
     .shift-status {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 4px;
@@ -168,19 +323,25 @@
     }
 
     .shift-work {
-      background: rgba(184, 29, 29, 0.25);
+      background: rgba(184, 29, 29, 0.28);
       border: 1px solid var(--blood);
-      color: #ff6b6b;
+      color: #ff7575;
+      animation: pulseBadge 2s infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 0 rgba(255,42,42,0); }
+      50% { box-shadow: 0 0 10px rgba(255,42,42,0.45); }
     }
 
     .shift-off {
-      background: rgba(106, 141, 57, 0.22);
+      background: rgba(116, 156, 61, 0.22);
       border: 1px solid var(--toxic);
-      color: #a3d165;
+      color: #a9db65;
     }
 
     .target-title {
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
       letter-spacing: 1.2px;
       color: var(--ash);
@@ -188,7 +349,7 @@
 
     .target-name {
       font-family: 'Oswald', sans-serif;
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 700;
       text-transform: uppercase;
       color: #fff;
@@ -206,7 +367,6 @@
       color: #fff;
       padding: 2px 7px;
       border-radius: 4px;
-      vertical-align: middle;
     }
 
     .target-sub {
@@ -225,17 +385,19 @@
     }
 
     .day-cell {
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.4);
       border: 1px solid var(--border-rust);
       border-radius: 5px;
       padding: 5px 2px;
       text-align: center;
       font-size: 10px;
+      transition: transform 0.15s ease;
     }
 
     .day-cell.active {
       border-color: var(--ammo);
-      background: rgba(212, 163, 71, 0.14);
+      background: rgba(224, 173, 72, 0.16);
+      transform: translateY(-2px);
     }
 
     .day-cell.weekend {
@@ -243,66 +405,56 @@
       border-style: dashed;
     }
 
-    .day-wd {
-      color: var(--ash);
-      text-transform: uppercase;
-      font-size: 9px;
-    }
-
-    .day-num {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 12px;
-      margin: 1px 0;
-    }
-
-    .day-lead {
-      font-weight: 700;
-      font-size: 9px;
-      padding: 1px 2px;
-      border-radius: 2px;
-    }
-
+    .day-wd { color: var(--ash); text-transform: uppercase; font-size: 9px; }
+    .day-num { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 12px; margin: 1px 0; }
+    .day-lead { font-weight: 700; font-size: 9px; }
     .lead-rinat { color: #ff7b7b; }
     .lead-anton { color: #74c0fc; }
 
     /* Weekend Overlay Card */
     .weekend-screen {
       display: none;
-      background: linear-gradient(160deg, #161813 0%, #0d0e0b 100%);
+      background: linear-gradient(160deg, #171914 0%, #0c0d0a 100%);
       border: 2px solid var(--border-rust);
       border-radius: 10px;
       padding: 28px 18px;
       text-align: center;
       margin-bottom: 16px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.85);
     }
 
     .weekend-screen.visible {
       display: block;
-      animation: fadeIn 0.25s ease;
+      animation: slamIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
 
     .weekend-icon {
-      font-size: 46px;
+      font-size: 52px;
       margin-bottom: 10px;
+      display: inline-block;
+      animation: zombieSway 2.4s ease-in-out infinite;
+    }
+
+    @keyframes zombieSway {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
     }
 
     .weekend-title {
       font-family: 'Oswald', sans-serif;
-      font-size: 32px;
+      font-size: 33px;
       line-height: 1.1;
       text-transform: uppercase;
       color: var(--bone);
       letter-spacing: 1px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .weekend-sub {
       font-size: 17px;
       color: var(--blood-bright);
       font-weight: 700;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     /* Buttons */
@@ -316,7 +468,7 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, filter 0.15s ease;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -324,20 +476,21 @@
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
 
     .btn-blood {
-      background: linear-gradient(180deg, #c92222 0%, #8f1414 100%);
+      background: linear-gradient(180deg, #d42424 0%, #8a1212 100%);
       color: #fff;
-      border: 1px solid #ff5252;
-      box-shadow: 0 4px 14px rgba(184, 29, 29, 0.45);
+      border: 1px solid #ff5c5c;
+      box-shadow: 0 4px 16px rgba(184, 29, 29, 0.5);
     }
 
     .btn-ammo {
-      background: linear-gradient(180deg, #d4a347 0%, #9e7426 100%);
+      background: linear-gradient(180deg, #e0ad48 0%, #9e7426 100%);
       color: #120f08;
-      border: 1px solid #f3ca78;
+      border: 1px solid #ffe094;
+      box-shadow: 0 3px 12px rgba(224, 173, 72, 0.35);
     }
 
     .btn-ghost {
@@ -346,14 +499,8 @@
       border: 1px solid var(--border-rust);
     }
 
-    .btn-sm {
-      padding: 7px 11px;
-      font-size: 13px;
-    }
-
-    .btn-full {
-      width: 100%;
-    }
+    .btn-sm { padding: 7px 11px; font-size: 13px; }
+    .btn-full { width: 100%; }
 
     /* Section Headings */
     .section-head {
@@ -373,7 +520,7 @@
 
     .progress-mini {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--ammo);
     }
 
@@ -393,19 +540,18 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      animation: cardSlideIn 0.28s ease backwards;
     }
 
-    .task-card:hover {
-      background: var(--bg-card-hover);
-      border-color: #544e3f;
+    .task-card:active {
+      transform: scale(0.98);
     }
 
     .task-card.done {
       opacity: 0.55;
-      border-color: #252820;
-      background: #0f110d;
+      border-color: #262921;
+      background: #0e100c;
     }
 
     .task-card.done .task-text {
@@ -425,38 +571,27 @@
       font-size: 15px;
       font-weight: 700;
       color: #fff;
-      background: rgba(184, 29, 29, 0.1);
+      background: rgba(184, 29, 29, 0.12);
+      transition: transform 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28), background 0.15s ease;
     }
 
     .task-card.done .check-box {
       background: var(--blood);
       border-color: var(--blood-bright);
+      transform: scale(1.1);
     }
 
-    .task-body {
-      flex: 1;
-    }
-
-    .task-text {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--bone);
-    }
-
-    .task-meta {
-      font-size: 12px;
-      color: var(--ash);
-      margin-top: 3px;
-    }
+    .task-body { flex: 1; }
+    .task-text { font-size: 15px; font-weight: 700; line-height: 1.28; color: var(--bone); }
+    .task-meta { font-size: 12px; color: var(--ash); margin-top: 3px; }
 
     .task-reward {
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 700;
       color: var(--ammo);
-      background: rgba(212, 163, 71, 0.12);
-      border: 1px solid rgba(212, 163, 71, 0.35);
+      background: rgba(224, 173, 72, 0.12);
+      border: 1px solid rgba(224, 173, 72, 0.35);
       padding: 4px 8px;
       border-radius: 5px;
       white-space: nowrap;
@@ -464,13 +599,15 @@
 
     /* Boss Cards */
     .boss-card {
-      background: linear-gradient(145deg, #1b1313 0%, #121310 100%);
+      background: linear-gradient(145deg, #1c1313 0%, #121310 100%);
       border: 1px solid var(--border-blood);
       border-radius: 8px;
       padding: 14px;
       margin-bottom: 12px;
       position: relative;
       user-select: none;
+      overflow: hidden;
+      animation: cardSlideIn 0.3s ease backwards;
     }
 
     .boss-card.defeated {
@@ -502,9 +639,9 @@
 
     .hp-bar-wrap {
       width: 100%;
-      height: 14px;
+      height: 16px;
       background: #080907;
-      border: 1px solid #3a2222;
+      border: 1px solid #422222;
       border-radius: 4px;
       overflow: hidden;
       margin: 10px 0;
@@ -513,8 +650,8 @@
 
     .hp-bar-fill {
       height: 100%;
-      background: linear-gradient(90deg, #7a1212 0%, #e02828 100%);
-      transition: width 0.15s ease;
+      background: linear-gradient(90deg, #7a1212 0%, #ff2a2a 100%);
+      transition: width 0.14s ease-out;
     }
 
     .hp-text {
@@ -524,10 +661,19 @@
       align-items: center;
       justify-content: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #fff;
-      text-shadow: 0 1px 2px #000;
+      text-shadow: 0 1px 3px #000;
+    }
+
+    /* Animated Bat Swing Icon inside Boss Button */
+    .bat-ico {
+      display: inline-block;
+      transition: transform 0.12s ease;
+    }
+    .boss-card.hitting .bat-ico {
+      transform: rotate(-75deg) scale(1.3);
     }
 
     /* Shop Grid */
@@ -546,6 +692,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      animation: cardSlideIn 0.28s ease backwards;
+    }
+
+    .shop-item.affordable {
+      border-color: rgba(224, 173, 72, 0.45);
     }
 
     .shop-title {
@@ -561,6 +712,57 @@
       color: var(--ash);
       margin-top: 3px;
       line-height: 1.3;
+    }
+
+    /* Revolver Roulette */
+    .roulette-box {
+      background: linear-gradient(160deg, #171513 0%, #0e100c 100%);
+      border: 1px solid var(--border-blood);
+      border-radius: 10px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .cylinder-wrap {
+      width: 176px;
+      height: 176px;
+      margin: 12px auto 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cylinder-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      color: var(--blood-bright);
+      z-index: 10;
+      filter: drop-shadow(0 2px 4px #000);
+    }
+
+    .cylinder-svg {
+      width: 164px;
+      height: 164px;
+      transition: transform 2.1s cubic-bezier(0.12, 0.85, 0.22, 1);
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.85));
+    }
+
+    .roulette-result {
+      min-height: 46px;
+      background: #0a0b09;
+      border: 1px dashed var(--border-rust);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--bone);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Quotes Soundboard */
@@ -585,10 +787,49 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
 
     .quote-btn:active {
-      background: #222019;
+      transform: scale(0.97);
+      background: #241b16;
+      border-left-color: var(--blood-bright);
+    }
+
+    /* Medals Grid */
+    .medals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .medal-card {
+      background: #121410;
+      border: 1px solid var(--border-rust);
+      border-radius: 6px;
+      padding: 10px;
+      opacity: 0.42;
+      transition: all 0.25s ease;
+    }
+
+    .medal-card.unlocked {
+      opacity: 1;
+      border-color: var(--ammo);
+      background: linear-gradient(145deg, #1d1911 0%, #121410 100%);
+    }
+
+    .medal-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: var(--ammo);
+    }
+
+    .medal-desc {
+      font-size: 11.5px;
+      color: var(--ash);
+      margin-top: 2px;
     }
 
     /* Bottom Navigation */
@@ -597,10 +838,10 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #0e100c;
+      background: #0d0f0b;
       border-top: 2px solid var(--border-rust);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       z-index: 50;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -609,62 +850,58 @@
       background: none;
       border: none;
       color: var(--ash);
-      padding: 10px 4px;
+      padding: 9px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       cursor: pointer;
       font-family: 'Oswald', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
+      transition: color 0.15s ease;
     }
 
-    .nav-btn span.ico {
-      font-size: 18px;
-    }
+    .nav-btn span.ico { font-size: 17px; }
 
     .nav-btn.active {
       color: var(--blood-bright);
-      background: rgba(184, 29, 29, 0.12);
+      background: rgba(184, 29, 29, 0.15);
       border-top: 2px solid var(--blood-bright);
       margin-top: -2px;
     }
 
     /* Tab Views */
-    .tab-view {
-      display: none;
-    }
-
+    .tab-view { display: none; }
     .tab-view.active {
       display: block;
-      animation: fadeIn 0.2s ease;
+      animation: fadeIn 0.22s ease;
     }
 
     /* Toast / Quote Popup */
     .toast {
       position: fixed;
-      top: 74px;
+      top: 86px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: #1a1111;
+      transform: translateX(-50%) translateY(-18px) scale(0.96);
+      background: #1c1010;
       border: 2px solid var(--blood-bright);
       color: #fff;
-      padding: 12px 16px;
+      padding: 11px 15px;
       border-radius: 8px;
       z-index: 90;
       width: calc(100% - 28px);
       max-width: 520px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.92);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s ease;
+      transition: all 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
 
     .toast-label {
@@ -672,20 +909,20 @@
       font-size: 10px;
       color: var(--ammo);
       text-transform: uppercase;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .toast-msg {
       font-family: 'Oswald', sans-serif;
-      font-size: 18px;
-      letter-spacing: 0.5px;
+      font-size: 17.5px;
+      letter-spacing: 0.4px;
     }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(0, 0, 0, 0.88);
       z-index: 100;
       display: none;
       align-items: center;
@@ -704,7 +941,14 @@
       padding: 20px;
       width: 100%;
       max-width: 440px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.95);
+      box-shadow: 0 22px 60px rgba(0,0,0,0.96);
+      animation: slamIn 0.32s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    @keyframes slamIn {
+      0% { opacity: 0; transform: scale(1.22); }
+      70% { opacity: 1; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     .modal-stamp {
@@ -713,11 +957,12 @@
       font-size: 11px;
       font-weight: 800;
       color: var(--blood-bright);
-      border: 1px solid var(--blood-bright);
-      padding: 2px 8px;
+      border: 2px solid var(--blood-bright);
+      padding: 3px 9px;
       border-radius: 4px;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      transform: rotate(-2deg);
     }
 
     .modal-title {
@@ -809,32 +1054,57 @@
       color: var(--ammo);
     }
 
-    /* Floating damage */
+    /* Floating damage / particles / bullet holes */
     .dmg-float {
       position: fixed;
       font-family: 'Oswald', sans-serif;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 700;
-      color: #ff4d4d;
-      text-shadow: 0 2px 6px #000;
+      color: #ff4747;
+      text-shadow: 0 2px 8px #000;
       pointer-events: none;
       z-index: 120;
-      animation: floatUp 0.75s ease-out forwards;
+      animation: floatUp 0.78s ease-out forwards;
+    }
+
+    .bullet-hole {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      pointer-events: none;
+      z-index: 115;
+      animation: holeFade 1.1s ease-out forwards;
+    }
+
+    @keyframes holeFade {
+      0% { opacity: 1; transform: scale(0.4); }
+      15% { opacity: 1; transform: scale(1.15); }
+      75% { opacity: 0.85; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
     }
 
     .shake {
-      animation: shakeAnim 0.25s ease;
+      animation: shakeAnim 0.26s ease;
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-48px) scale(1.25); }
+      100% { opacity: 0; transform: translateY(-54px) scale(1.28); }
     }
 
     @keyframes shakeAnim {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px) rotate(-0.5deg); }
-      75% { transform: translateX(6px) rotate(0.5deg); }
+      20% { transform: translateX(-7px) rotate(-0.7deg); }
+      40% { transform: translateX(7px) rotate(0.7deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes cardSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes fadeIn {
@@ -852,12 +1122,16 @@
       color: var(--ash);
     }
 
-    .log-item strong {
-      color: var(--bone);
-    }
+    .log-item strong { color: var(--bone); }
   </style>
 </head>
 <body>
+
+  <!-- Background Particle Canvas -->
+  <canvas id="embersCanvas"></canvas>
+
+  <!-- Blood Vignette Flash -->
+  <div id="bloodFlash"></div>
 
   <!-- Header -->
   <header class="header">
@@ -866,15 +1140,26 @@
         <h1>THE WALKING <span>П*ЗДЮЛИ</span></h1>
         <div class="rank-badge" id="rankLabel">РАНГ: КОМЕНДАНТ ВЗЫСКАНИЯ</div>
       </div>
-      <div class="ammo-box">
-        <div>
-          <div class="ammo-count" id="ammoCount">0</div>
-          <div class="ammo-label">Патронов</div>
+      <div class="header-controls">
+        <button class="sound-btn on" id="soundToggleBtn" onclick="toggleSound()">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">ЗВУК</span>
+        </button>
+        <div class="ammo-box" id="ammoBox">
+          <div>
+            <div class="ammo-count" id="ammoCount">0</div>
+            <div class="ammo-label">Патронов</div>
+          </div>
+          <span style="font-size: 19px;">🔫</span>
         </div>
-        <span style="font-size: 20px;">🔫</span>
       </div>
     </div>
-    <div class="barbed-wire"></div>
+
+    <!-- Rage Meter -->
+    <div class="rage-wrap">
+      <div class="rage-fill" id="rageFill"></div>
+      <div class="rage-label" id="rageLabel">ШКАЛА ЯРОСТИ: 0% (ДО РЕЖИМА НИГАНА x2)</div>
+    </div>
   </header>
 
   <!-- Toast Popup -->
@@ -886,6 +1171,14 @@
   <main class="container">
     <!-- Radar / Shift Card -->
     <section class="radar-card" id="radarCard">
+      <!-- Sniper Crosshair SVG -->
+      <svg class="crosshair-bg" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" stroke="#ff2a2a" stroke-width="2" fill="none" stroke-dasharray="10 6"/>
+        <circle cx="50" cy="50" r="24" stroke="#ff2a2a" stroke-width="1.5" fill="none"/>
+        <line x1="50" y1="2" x2="50" y2="98" stroke="#ff2a2a" stroke-width="1.5"/>
+        <line x1="2" y1="50" x2="98" y2="50" stroke="#ff2a2a" stroke-width="1.5"/>
+      </svg>
+
       <div class="radar-top">
         <span class="date-pill" id="currentDateText">Понедельник, 4 января 2027</span>
         <span class="shift-status shift-work" id="azamatStatusBadge">АЗАМАТ: 5/2 • ОХОТА</span>
@@ -911,7 +1204,7 @@
         <button class="btn btn-blood btn-full" onclick="overrideWeekend()">
           🔥 Всё равно ворваться и раздать пиздюлей
         </button>
-        <button class="btn btn-ghost btn-full" onclick="fireRandomQuote()">
+        <button class="btn btn-ghost btn-full" onclick="fireRandomQuote(event)">
           📢 Кинуть дежурную фразу в пустоту
         </button>
       </div>
@@ -929,7 +1222,7 @@
         <div class="task-list" id="taskList"></div>
 
         <div class="add-box">
-          <input type="text" id="customTaskInput" class="input-dark" placeholder="Добавить свой доёб для дежурного..." maxlength="90" />
+          <input type="text" id="customTaskInput" class="input-dark" placeholder="Свой доёб (можно писать {имя})..." maxlength="90" />
           <button class="btn btn-blood btn-sm" onclick="addCustomTask()">+ Добавить</button>
         </div>
       </section>
@@ -938,7 +1231,7 @@
       <section class="tab-view" id="tab-bosses">
         <div class="section-head">
           <h2>🧟 Орда и Боссы дня</h2>
-          <span class="progress-mini">ЖМИ ЧТОБЫ БИТЬ</span>
+          <span class="progress-mini">ЕБАШЬ БИТОЙ</span>
         </div>
         <div id="bossList"></div>
       </section>
@@ -952,15 +1245,63 @@
         <div class="shop-grid" id="shopList"></div>
       </section>
 
-      <!-- TAB 4: QUOTES & LOG -->
+      <!-- TAB 4: REVOLVER ROULETTE -->
+      <section class="tab-view" id="tab-roulette">
+        <div class="section-head">
+          <h2>🎰 Русская Рулетка Азамата</h2>
+          <span class="progress-mini">6 КАМОР • 1 ВЫСТРЕЛ</span>
+        </div>
+        <div class="roulette-box">
+          <p style="font-size: 13.5px; color: var(--ash);">
+            Крутани барабан револьвера: можно сорвать куш в патронах, выписать внезапный приказ дежурному или словить осечку.
+          </p>
+
+          <div class="cylinder-wrap">
+            <div class="cylinder-pointer">▼</div>
+            <svg class="cylinder-svg" id="cylinderSvg" viewBox="0 0 200 200">
+              <defs>
+                <radialGradient id="steelGrad" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#4e524a"/>
+                  <stop offset="60%" stop-color="#272924"/>
+                  <stop offset="100%" stop-color="#141512"/>
+                </radialGradient>
+              </defs>
+              <!-- Outer drum -->
+              <circle cx="100" cy="100" r="92" fill="url(#steelGrad)" stroke="#6e6a5f" stroke-width="4"/>
+              <circle cx="100" cy="100" r="82" fill="none" stroke="#181916" stroke-width="2" stroke-dasharray="6 4"/>
+              <!-- Center pin -->
+              <circle cx="100" cy="100" r="18" fill="#181916" stroke="#8f8b80" stroke-width="3"/>
+              <circle cx="100" cy="100" r="7" fill="#d4a347"/>
+              <!-- 6 Chambers -->
+              <g id="chambersGroup"></g>
+            </svg>
+          </div>
+
+          <div class="roulette-result" id="rouletteResult">
+            Барабан заряжен. Жми «Спустить курок» (ставка: 15 🔫).
+          </div>
+
+          <button class="btn btn-blood btn-full" id="spinBtn" onclick="spinRevolver()">
+            🔫 Крутануть барабан и спустить курок (15 🔫)
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 5: QUOTES, MEDALS & LOG -->
       <section class="tab-view" id="tab-quotes">
         <div class="section-head">
           <h2>📢 Золотой фонд цитат Азамата</h2>
-          <span class="progress-mini">ТАП = ОГОНЬ</span>
+          <span class="progress-mini">ТАП = ВЫСТРЕЛ</span>
         </div>
         <div class="quote-grid" id="quoteGrid"></div>
 
-        <div class="section-head" style="margin-top: 22px;">
+        <div class="section-head" style="margin-top: 20px;">
+          <h2>🏅 Нашивки Коменданта</h2>
+          <span class="progress-mini" id="medalsCount">0 / 4</span>
+        </div>
+        <div class="medals-grid" id="medalsGrid"></div>
+
+        <div class="section-head" style="margin-top: 18px;">
           <h2>📜 Журнал расстрелов</h2>
           <button class="btn btn-ghost btn-sm" onclick="clearLogs()">Очистить</button>
         </div>
@@ -997,6 +1338,10 @@
       <span class="ico">🔫</span>
       <span>Арсенал</span>
     </button>
+    <button class="nav-btn" data-tab="roulette" onclick="switchTab('roulette', this)">
+      <span class="ico">🎰</span>
+      <span>Барабан</span>
+    </button>
     <button class="nav-btn" data-tab="quotes" onclick="switchTab('quotes', this)">
       <span class="ico">📢</span>
       <span>Цитатник</span>
@@ -1021,14 +1366,357 @@
   </div>
 
   <script>
-    // Telegram WebApp Init
+    // ==========================================
+    // 1. WEB AUDIO API SOUND SYNTHESIZER ENGINE
+    // ==========================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.noiseBuffer = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.createNoiseBuffer();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      createNoiseBuffer() {
+        if (!this.ctx) return;
+        const sampleRate = this.ctx.sampleRate;
+        const length = sampleRate * 1.5;
+        const buffer = this.ctx.createBuffer(1, length, sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.noiseBuffer = buffer;
+      }
+
+      playGunshot() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 1. Gunpowder blast (Filtered Noise)
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(3200, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+
+        const noiseGain = this.ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.85, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.38);
+
+        // 2. Low-end punch
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.18);
+
+        const oscGain = this.ctx.createGain();
+        oscGain.gain.setValueAtTime(0.9, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(oscGain);
+        oscGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      playBatHit() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Heavy body thud
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.24);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.95, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+
+        // Lucille barbed wire / wood crack
+        const crack = this.ctx.createBufferSource();
+        crack.buffer = this.noiseBuffer;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1100, now);
+        bp.Q.value = 1.8;
+
+        const cGain = this.ctx.createGain();
+        cGain.gain.setValueAtTime(0.65, now);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        crack.connect(bp);
+        bp.connect(cGain);
+        cGain.connect(this.ctx.destination);
+        crack.start(now);
+        crack.stop(now + 0.09);
+      }
+
+      playReload() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        [0, 0.13].forEach((offset, i) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(i === 0 ? 750 : 1150, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(240, now + offset + 0.06);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.32, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.07);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.07);
+        });
+      }
+
+      playClick(pitch = 1200) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.03);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.035);
+      }
+
+      playStamp() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.32);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(1.0, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+
+      playRageSiren() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.45);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.85);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1400;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.9);
+      }
+
+      playZombieGroan() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        [65, 69.5].forEach(freq => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.linearRampToValueAtTime(freq * 0.82, now + 0.9);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(240, now);
+          filter.frequency.linearRampToValueAtTime(420, now + 0.35);
+          filter.frequency.linearRampToValueAtTime(160, now + 0.9);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.28, now + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.95);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // Unlock Web Audio on first user interaction in Telegram WebView
+    ['touchstart', 'click'].forEach(evt => {
+      document.addEventListener(evt, () => sfx.init(), { passive: true });
+    });
+
+    function toggleSound() {
+      sfx.enabled = !sfx.enabled;
+      const btn = document.getElementById('soundToggleBtn');
+      const icon = document.getElementById('soundIcon');
+      if (sfx.enabled) {
+        btn.classList.add('on');
+        icon.textContent = '🔊';
+        sfx.playReload();
+        showToast('Звуковой движок включён! Проверь громкость мультимедиа.', 'ЗВУК АКТИВЕН');
+      } else {
+        btn.classList.remove('on');
+        icon.textContent = '🔇';
+      }
+    }
+
+    // ==========================================
+    // 2. FLOATING ASH & EMBERS CANVAS
+    // ==========================================
+    (function initEmbers() {
+      const canvas = document.getElementById('embersCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const particles = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (let i = 0; i < 38; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.6,
+          vy: -(Math.random() * 0.55 + 0.18),
+          vx: (Math.random() - 0.5) * 0.35,
+          isEmber: Math.random() > 0.55,
+          alpha: Math.random() * 0.6 + 0.2
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.isEmber
+            ? `rgba(255, 95, 35, ${p.alpha})`
+            : `rgba(175, 170, 158, ${p.alpha * 0.55})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    // ==========================================
+    // 3. VISUAL FX HELPERS
+    // ==========================================
+    function triggerBloodFlash() {
+      const el = document.getElementById('bloodFlash');
+      el.classList.add('active');
+      setTimeout(() => el.classList.remove('active'), 160);
+    }
+
+    function spawnBulletHole(x, y) {
+      const hole = document.createElement('div');
+      hole.className = 'bullet-hole';
+      hole.style.left = `${x}px`;
+      hole.style.top = `${y}px`;
+      hole.innerHTML = `<svg viewBox="0 0 32 32" width="24" height="24">
+        <circle cx="16" cy="16" r="5" fill="#050505" stroke="#555" stroke-width="1.5"/>
+        <path d="M16 11 L14 3 M20 14 L29 11 M19 20 L25 28 M12 19 L4 25 M11 14 L3 12" stroke="#888" stroke-width="1.1"/>
+      </svg>`;
+      document.body.appendChild(hole);
+      setTimeout(() => hole.remove(), 1100);
+    }
+
+    function animateAmmoBox() {
+      const box = document.getElementById('ammoBox');
+      box.classList.remove('pop');
+      void box.offsetWidth;
+      box.classList.add('pop');
+    }
+
+    // ==========================================
+    // 4. TELEGRAM & STATE LOGIC
+    // ==========================================
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
       try {
-        tg.setHeaderColor('#0a0b09');
-        tg.setBackgroundColor('#0a0b09');
+        tg.setHeaderColor('#090a08');
+        tg.setBackgroundColor('#090a08');
       } catch (e) {}
     }
 
@@ -1040,7 +1728,6 @@
       }
     }
 
-    // Constants & Data
     const QUOTES = [
       "Ринат, ты ко мне приходишь по хуйне.",
       "Ринат, голову включи.",
@@ -1054,8 +1741,15 @@
       { minXp: 0, title: "ВЫЖИВШИЙ С БЕЙСБОЛЬНОЙ БИТОЙ" },
       { minXp: 150, title: "КОМЕНДАНТ ОТДЕЛА ВЗЫСКАНИЯ" },
       { minXp: 400, title: "НИГАН С СОВЕТСКОЙ" },
-      { minXp: 800, title: "ПОВЕЛИТЕЛЬ ОРДЫ И ДЕДЛАЙНОВ" },
-      { minXp: 1500, title: "АБСОЛЮТНЫЙ ПАЛАЧ КОЛЛЕКШЕНА" }
+      { minXp: 850, title: "ПОВЕЛИТЕЛЬ ОРДЫ И ДЕДЛАЙНОВ" },
+      { minXp: 1600, title: "АБСОЛЮТНЫЙ ПАЛАЧ КОЛЛЕКШЕНА" }
+    ];
+
+    const MEDALS = [
+      { id: 'm_first_blood', title: '🩸 Первая кровь', desc: 'Выполнить хотя бы 1 доёб за смену', check: s => s.stats.tasksDone >= 1 },
+      { id: 'm_boss_slayer', title: '🏏 Люсиль в деле', desc: 'Зачистить любого босса Орды', check: s => s.stats.bossesKilled >= 1 },
+      { id: 'm_sovetskaya', title: '🎫 Билетёр на Советскую', desc: 'Выписать приказ в Арсенале', check: s => s.stats.decreesBought >= 1 },
+      { id: 'm_roulette', title: '🎰 Стрелок с Советской', desc: 'Крутануть барабан 3 раза', check: s => s.stats.spins >= 3 }
     ];
 
     // Anchor: Jan 4, 2027 & Jan 5, 2027 = Rinat; Jan 6, 2027 & Jan 7, 2027 = Anton
@@ -1065,22 +1759,36 @@
     let weekendOverride = false;
     let lastDecreeShareText = "";
 
-    // Persistent State
-    const STORAGE_KEY = 'twd_azamat_tracker_v1';
+    // Rage Mode State
+    let rageValue = 0;
+    let isRageActive = false;
+    let rageTimerInterval = null;
+
+    const STORAGE_KEY = 'twd_azamat_tracker_v2';
     let state = loadState();
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        const rawV2 = localStorage.getItem(STORAGE_KEY);
+        if (rawV2) return JSON.parse(rawV2);
+        // Migrate from v1 if exists
+        const rawV1 = localStorage.getItem('twd_azamat_tracker_v1');
+        if (rawV1) {
+          const old = JSON.parse(rawV1);
+          return {
+            ...old,
+            stats: { tasksDone: 0, bossesKilled: 0, decreesBought: 0, spins: 0 }
+          };
+        }
       } catch (e) {}
       return {
-        ammo: 60,
+        ammo: 80,
         xp: 0,
         completedByDate: {},
         bossHpByDate: {},
         customTasks: [],
-        logs: []
+        logs: [],
+        stats: { tasksDone: 0, bossesKilled: 0, decreesBought: 0, spins: 0 }
       };
     }
 
@@ -1088,6 +1796,49 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function addRage(amount) {
+      if (isRageActive) return;
+      rageValue = Math.min(100, rageValue + amount);
+      updateRageUI();
+      if (rageValue >= 100) {
+        activateRageMode();
+      }
+    }
+
+    function activateRageMode() {
+      isRageActive = true;
+      document.body.classList.add('rage-mode');
+      sfx.playRageSiren();
+      triggerBloodFlash();
+      showToast('ВСЕ НАГРАДЫ В ПАТРОНАХ УДВОЕНЫ НА 25 СЕКУНД!', '🔥 РЕЖИМ НИГАНА (x2) АКТИВИРОВАН');
+
+      let timeLeft = 25;
+      clearInterval(rageTimerInterval);
+      rageTimerInterval = setInterval(() => {
+        timeLeft--;
+        rageValue = Math.max(0, (timeLeft / 25) * 100);
+        updateRageUI(timeLeft);
+        if (timeLeft <= 0) {
+          clearInterval(rageTimerInterval);
+          isRageActive = false;
+          rageValue = 0;
+          document.body.classList.remove('rage-mode');
+          updateRageUI();
+        }
+      }, 1000);
+    }
+
+    function updateRageUI(timeLeft = 0) {
+      const fill = document.getElementById('rageFill');
+      const label = document.getElementById('rageLabel');
+      fill.style.width = `${rageValue}%`;
+      if (isRageActive) {
+        label.textContent = `🔥 РЕЖИМ НИГАНА (x2 ПАТРОНЫ): ОСТАЛОСЬ ${timeLeft} СЕК!`;
+      } else {
+        label.textContent = `ШКАЛА ЯРОСТИ: ${Math.round(rageValue)}% (ДО РЕЖИМА НИГАНА x2)`;
+      }
     }
 
     // Date & Shift Calculations
@@ -1113,7 +1864,7 @@
       const mod = ((diffDays % 4) + 4) % 4;
       const isRinat = (mod === 0 || mod === 1);
       const shiftDay = (mod === 0 || mod === 2) ? 1 : 2;
-      const dayOfWeek = dateObj.getDay(); // 0 Sun, 6 Sat
+      const dayOfWeek = dateObj.getDay();
       const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
 
       return {
@@ -1175,6 +1926,18 @@
           text: `Потребовать от ${LA} срочную сводку в Excel, которую никто не откроет`,
           meta: 'С разбивкой по бакетам, часам и фазам луны',
           reward: 35
+        },
+        {
+          id: 't_metrics_squint',
+          text: `Посмотреть на цифры ${LA} с прищуром и спросить: «И чё это?»`,
+          meta: 'Молчание после вопроса усиливает эффект в 2 раза',
+          reward: 30
+        },
+        {
+          id: 't_told_you',
+          text: `Сказать ${LD} «Я же предупреждал» на любой косяк`,
+          meta: 'Даже если вообще не в курсе ситуации',
+          reward: 25
         }
       ];
 
@@ -1182,7 +1945,7 @@
         id: `custom_${idx}`,
         text: ct.replace(/\{имя\}/gi, L),
         meta: 'Личный приказ коменданта',
-        reward: 30
+        reward: 35
       }));
 
       return [...base, ...custom];
@@ -1211,6 +1974,13 @@
           desc: 'Смена почти кончилась, но цифры сами себя не сойдутся.',
           maxHp: 80,
           reward: 75
+        },
+        {
+          id: 'boss_230fz',
+          name: 'ПРОВЕРКА ПО 230-ФЗ И СБ НА ХВОСТЕ',
+          desc: `Бронированный босс. Вытряси из ${LA} объяснительные по каждому звонку и СМС.`,
+          maxHp: 160,
+          reward: 150
         }
       ];
     }
@@ -1224,50 +1994,49 @@
           title: `Дополнительные пиздюли ${LD} просто так`,
           desc: 'Без повода и объяснений. Чисто для профилактики и тонуса.',
           cost: 50,
-          decree: `КОМУ: ${shift.lead.toUpperCase()}.
-ПРИКАЗ: Получить внеочередных профилактических пиздюлей без объяснения причин.
-ОСНОВАНИЕ: Азамату так захотелось.`
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.\nПРИКАЗ: Получить внеочередных профилактических пиздюлей без объяснения причин.\nОСНОВАНИЕ: Азамату так захотелось.`
         },
         {
           id: 's_1759',
           title: `Срочный отчёт в 21:55 для ${LA}`,
           desc: 'Когда рюкзак уже собран, а такси почти подъехало.',
           cost: 75,
-          decree: `КОМУ: ${shift.lead.toUpperCase()}.
-ПРИКАЗ: Срочно собрать аналитику за весь месяц до конца смены (осталось 5 минут).
-СТАТУС: Горит.`
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.\nПРИКАЗ: Срочно собрать аналитику за весь месяц до конца смены (осталось 5 минут).\nСТАТУС: Горит.`
         },
         {
           id: 's_redo',
           title: `«Переделай» без объяснения причин`,
           desc: 'Отклонить любую работу с формулировкой «Мне не нравится, включи голову».',
           cost: 90,
-          decree: `КОМУ: ${shift.lead.toUpperCase()}.
-ПРИКАЗ: Всё хуйня, переделывай. Голову включи, потом приходи.`
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.\nПРИКАЗ: Всё хуйня, переделывай. Голову включи, потом приходи.`
+        },
+        {
+          id: 's_call',
+          title: `Внезапный созвон с ${LA} ради одного вопроса`,
+          desc: 'На 40 минут, чтобы в конце сказать «Ладно, разберёшься сам».',
+          cost: 105,
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.\nПРИКАЗ: Срочно на созвон. Готовься объяснять каждый свой шаг за неделю.`
         },
         {
           id: 's_sukhov',
           title: 'Командировка к Дмитрию Сухову',
           desc: 'Отправить Рината лично согласовывать спорный вопрос с Димой.',
           cost: 120,
-          decree: `КОМУ: РИНАТУ (даже если не твоя смена — разберёшься).
-ПРИКАЗ: Иди к Дмитрию Сухову и реши вопрос. Без результата не возвращайся.`
+          decree: `КОМУ: РИНАТУ (даже если не твоя смена — разберёшься).\nПРИКАЗ: Иди к Дмитрию Сухову и реши вопрос. Без результата не возвращайся.`
         },
         {
           id: 's_combo',
           title: 'Двойной доёб Шрёдингера',
           desc: `Выебать ${LA} за то, что не согласовал, и сразу за то, что пришёл согласовывать.`,
           cost: 160,
-          decree: `КОМУ: ${shift.lead.toUpperCase()}.
-ПРИКАЗ: 1) Почему не согласовал?! 2) Нахуя ты вообще ко мне с этим приходишь?! Иди отсюда.`
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.\nПРИКАЗ: 1) Почему не согласовал?! 2) Нахуя ты вообще ко мне с этим приходишь?! Иди отсюда.`
         },
         {
           id: 's_sovetskaya',
           title: 'Путёвка на Советскую (в один конец)',
           desc: 'Ультимативная чёрная метка для особо одарённых.',
           cost: 250,
-          decree: `КОМУ: ${shift.lead.toUpperCase()}.
-ПРИКАЗ: Собирай вещи, щас поедешь на Советскую. Последнее предупреждение.`
+          decree: `КОМУ: ${shift.lead.toUpperCase()}.\nПРИКАЗ: Собирай вещи, щас поедешь на Советскую. Последнее предупреждение.`
         }
       ];
     }
@@ -1282,11 +2051,14 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove('show');
-      }, 2800);
+      }, 2900);
     }
 
-    function fireRandomQuote() {
-      haptic('medium');
+    function fireRandomQuote(e) {
+      haptic('heavy');
+      sfx.playGunshot();
+      triggerBloodFlash();
+      if (e && e.clientX) spawnBulletHole(e.clientX, e.clientY);
       const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
       showToast(`«${q}»`, 'КАНОНИЧНАЯ ЦИТАТА');
     }
@@ -1295,24 +2067,26 @@
       const now = new Date();
       const time = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       state.logs.unshift({ time, text });
-      if (state.logs.length > 30) state.logs.pop();
+      if (state.logs.length > 35) state.logs.pop();
       saveState();
       renderLogs();
     }
 
     function clearLogs() {
+      sfx.playClick(600);
       state.logs = [];
       saveState();
       renderLogs();
     }
 
-    // Rendering
+    // ==========================================
+    // 5. RENDERING
+    // ==========================================
     function renderAll() {
       const dateObj = getActiveDateObj();
       const dateKey = formatDateKey(dateObj);
       const shift = getShiftInfo(dateObj);
 
-      // Update header stats
       document.getElementById('ammoCount').textContent = state.ammo;
       let currentRank = RANKS[0].title;
       for (const r of RANKS) {
@@ -1320,7 +2094,6 @@
       }
       document.getElementById('rankLabel').textContent = `РАНГ: ${currentRank}`;
 
-      // Format Russian Date
       const dateFormatted = dateObj.toLocaleDateString('ru-RU', {
         weekday: 'long',
         day: 'numeric',
@@ -1330,7 +2103,6 @@
       document.getElementById('currentDateText').textContent =
         dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1);
 
-      // Azamat 5/2 status
       const statusBadge = document.getElementById('azamatStatusBadge');
       if (shift.isWeekend) {
         statusBadge.textContent = 'АЗАМАТ: ВЫХОДНОЙ (5/2)';
@@ -1340,7 +2112,6 @@
         statusBadge.className = 'shift-status shift-work';
       }
 
-      // Active 2/2 lead
       document.getElementById('activeLeadName').innerHTML =
         `${shift.lead.toUpperCase()} <span class="tag">СМЕНА ${shift.shiftDay}/2</span>`;
 
@@ -1351,10 +2122,8 @@
         `Завтра на смене: ${tomorrowShift.lead} (${tomorrowShift.shiftDay}/2).` +
         (tomorrowShift.isWeekend ? ' У Азамата завтра выходной.' : '');
 
-      // Render 7-day strip
       renderForecast(dateObj);
 
-      // Weekend toggle logic
       const weekendScreen = document.getElementById('weekendScreen');
       const workArea = document.getElementById('workArea');
       if (shift.isWeekend && !weekendOverride) {
@@ -1365,11 +2134,11 @@
         workArea.style.display = 'block';
       }
 
-      // Render Tabs
       renderDailies(dateKey, shift);
       renderBosses(dateKey, shift);
       renderShop(shift);
       renderQuotes();
+      renderMedals();
       renderLogs();
     }
 
@@ -1398,24 +2167,26 @@
       const list = document.getElementById('taskList');
       const tasks = buildDailyTasks(shift);
       const completed = state.completedByDate[dateKey] || [];
+      const mult = isRageActive ? 2 : 1;
 
       let doneCount = 0;
       list.innerHTML = '';
 
-      tasks.forEach(task => {
+      tasks.forEach((task, idx) => {
         const isDone = completed.includes(task.id);
         if (isDone) doneCount++;
 
         const card = document.createElement('div');
         card.className = 'task-card' + (isDone ? ' done' : '');
-        card.onclick = () => toggleTask(dateKey, task);
+        card.style.animationDelay = `${idx * 0.03}s`;
+        card.onclick = (e) => toggleTask(e, dateKey, task);
         card.innerHTML = `
           <div class="check-box">${isDone ? '✓' : ''}</div>
           <div class="task-body">
             <div class="task-text">${task.text}</div>
             <div class="task-meta">${task.meta}</div>
           </div>
-          <div class="task-reward">+${task.reward} 🔫</div>
+          <div class="task-reward">+${task.reward * mult} 🔫</div>
         `;
         list.appendChild(card);
       });
@@ -1423,23 +2194,34 @@
       document.getElementById('dailyProgress').textContent = `${doneCount} / ${tasks.length}`;
     }
 
-    function toggleTask(dateKey, task) {
+    function toggleTask(e, dateKey, task) {
       if (!state.completedByDate[dateKey]) state.completedByDate[dateKey] = [];
       const arr = state.completedByDate[dateKey];
       const idx = arr.indexOf(task.id);
+      const mult = isRageActive ? 2 : 1;
+      const earned = task.reward * mult;
 
       if (idx === -1) {
         arr.push(task.id);
-        state.ammo += task.reward;
-        state.xp += task.reward;
+        state.ammo += earned;
+        state.xp += earned;
+        state.stats.tasksDone = (state.stats.tasksDone || 0) + 1;
+
+        sfx.playGunshot();
         haptic('heavy');
+        triggerBloodFlash();
+        animateAmmoBox();
+        if (e && e.clientX) spawnBulletHole(e.clientX, e.clientY);
+        addRage(22);
+
         const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-        showToast(`«${q}» (+${task.reward} патронов)`, 'ЗАДАЧА ВЫПОЛНЕНА');
-        addLog(`Выполнено: <strong>${task.text}</strong> (+${task.reward} 🔫)`);
+        showToast(`«${q}» (+${earned} патронов${isRageActive ? ' x2' : ''})`, 'ЦЕЛЬ ПОРАЖЕНА');
+        addLog(`Выполнено: <strong>${task.text}</strong> (+${earned} 🔫)`);
       } else {
         arr.splice(idx, 1);
         state.ammo = Math.max(0, state.ammo - task.reward);
         state.xp = Math.max(0, state.xp - task.reward);
+        sfx.playClick(500);
         haptic('light');
       }
 
@@ -1453,19 +2235,21 @@
       if (!val) return;
       state.customTasks.push(val);
       input.value = '';
+      sfx.playReload();
       haptic('medium');
       saveState();
       renderAll();
-      showToast('Новый доёб добавлен в арсенал!', 'ГОТОВО');
+      showToast('Новый доёб заряжен в обойму!', 'ГОТОВО');
     }
 
     function renderBosses(dateKey, shift) {
       const container = document.getElementById('bossList');
       const bosses = buildBosses(shift);
       if (!state.bossHpByDate[dateKey]) state.bossHpByDate[dateKey] = {};
+      const mult = isRageActive ? 2 : 1;
 
       container.innerHTML = '';
-      bosses.forEach(b => {
+      bosses.forEach((b, idx) => {
         if (state.bossHpByDate[dateKey][b.id] === undefined) {
           state.bossHpByDate[dateKey][b.id] = b.maxHp;
         }
@@ -1475,20 +2259,21 @@
 
         const card = document.createElement('div');
         card.className = 'boss-card' + (isDead ? ' defeated' : '');
+        card.style.animationDelay = `${idx * 0.05}s`;
         card.innerHTML = `
           <div class="boss-top">
             <div>
               <div class="boss-name">${b.name}</div>
               <div class="boss-desc">${b.desc}</div>
             </div>
-            <div class="task-reward">+${b.reward} 🔫</div>
+            <div class="task-reward">+${b.reward * mult} 🔫</div>
           </div>
           <div class="hp-bar-wrap">
             <div class="hp-bar-fill" style="width: ${pct}%"></div>
             <div class="hp-text">${isDead ? 'ОРДА РАЗЪЁБАНА' : `HP: ${hp} / ${b.maxHp}`}</div>
           </div>
           <button class="btn ${isDead ? 'btn-ghost' : 'btn-blood'} btn-full" ${isDead ? 'disabled' : ''}>
-            ${isDead ? '✅ Угроза устранена на сегодня' : '🏏 Въебать битой Люсиль (-20 HP)'}
+            ${isDead ? '✅ Угроза устранена на сегодня' : '<span class="bat-ico">🏏</span> Въебать битой Люсиль (-20 HP)'}
           </button>
         `;
 
@@ -1500,33 +2285,43 @@
     }
 
     function hitBoss(event, dateKey, boss, cardEl) {
-      const dmg = 20;
+      const dmg = isRageActive ? 35 : 20;
       let hp = state.bossHpByDate[dateKey][boss.id];
       if (hp <= 0) return;
 
       hp = Math.max(0, hp - dmg);
       state.bossHpByDate[dateKey][boss.id] = hp;
-      haptic('heavy');
 
-      // Visual feedback
-      cardEl.classList.remove('shake');
+      sfx.playBatHit();
+      haptic('heavy');
+      triggerBloodFlash();
+      addRage(14);
+
+      // Bat swing & card shake
+      cardEl.classList.remove('shake', 'hitting');
       void cardEl.offsetWidth;
-      cardEl.classList.add('shake');
+      cardEl.classList.add('shake', 'hitting');
+      setTimeout(() => cardEl.classList.remove('hitting'), 180);
 
       const float = document.createElement('div');
       float.className = 'dmg-float';
-      float.textContent = `-${dmg} HP`;
+      float.textContent = isRageActive ? `CRIT -${dmg} HP!` : `-${dmg} HP`;
       const rect = event.target.getBoundingClientRect();
-      float.style.left = `${rect.left + rect.width / 2 - 30}px`;
-      float.style.top = `${rect.top - 10}px`;
+      float.style.left = `${rect.left + rect.width / 2 - 42}px`;
+      float.style.top = `${rect.top - 12}px`;
       document.body.appendChild(float);
-      setTimeout(() => float.remove(), 750);
+      setTimeout(() => float.remove(), 780);
 
       if (hp === 0) {
-        state.ammo += boss.reward;
-        state.xp += boss.reward;
-        showToast(`Босс «${boss.name}» уничтожен! +${boss.reward} патронов`, 'ПОБЕДА');
-        addLog(`Зачищен босс: <strong>${boss.name}</strong> (+${boss.reward} 🔫)`);
+        const mult = isRageActive ? 2 : 1;
+        const reward = boss.reward * mult;
+        state.ammo += reward;
+        state.xp += reward;
+        state.stats.bossesKilled = (state.stats.bossesKilled || 0) + 1;
+        sfx.playGunshot();
+        animateAmmoBox();
+        showToast(`Босс «${boss.name}» разъёбан! +${reward} патронов`, 'ПОБЕДА');
+        addLog(`Зачищен босс: <strong>${boss.name}</strong> (+${reward} 🔫)`);
       }
 
       saveState();
@@ -1539,10 +2334,11 @@
       const items = buildShopItems(shift);
       grid.innerHTML = '';
 
-      items.forEach(item => {
+      items.forEach((item, idx) => {
         const canBuy = state.ammo >= item.cost;
         const row = document.createElement('div');
-        row.className = 'shop-item';
+        row.className = 'shop-item' + (canBuy ? ' affordable' : '');
+        row.style.animationDelay = `${idx * 0.04}s`;
         row.innerHTML = `
           <div>
             <div class="shop-title">${item.title}</div>
@@ -1559,6 +2355,7 @@
 
     function buyItem(item) {
       if (state.ammo < item.cost) {
+        sfx.playClick(350);
         haptic('light');
         showToast(`Не хватает патронов! Иди доеби кого-нибудь в дейликах.`, 'ПУСТОЙ МАГАЗИН');
         return;
@@ -1566,22 +2363,24 @@
 
       state.ammo -= item.cost;
       state.xp += Math.round(item.cost / 2);
+      state.stats.decreesBought = (state.stats.decreesBought || 0) + 1;
+
+      sfx.playStamp();
       haptic('heavy');
+      triggerBloodFlash();
       saveState();
       renderAll();
 
       addLog(`Куплено: <strong>${item.title}</strong> (-${item.cost} 🔫)`);
 
-      // Open Decree Modal
       document.getElementById('modalTitle').textContent = item.title;
       document.getElementById('modalText').innerText = item.decree;
-      lastDecreeShareText = `🧟‍♂️ ПРИКАЗ ОТ АЗАМАТА:
-
-${item.decree}`;
+      lastDecreeShareText = `🧟‍♂️ ПРИКАЗ ОТ АЗАМАТА:\n\n${item.decree}`;
       document.getElementById('decreeModal').classList.add('open');
     }
 
     function shareDecreeToTelegram() {
+      sfx.playClick(1000);
       const encoded = encodeURIComponent(lastDecreeShareText);
       const url = `https://t.me/share/url?url=&text=${encoded}`;
       if (tg && tg.openTelegramLink) {
@@ -1592,24 +2391,159 @@ ${item.decree}`;
     }
 
     function closeModal() {
+      sfx.playClick(700);
       document.getElementById('decreeModal').classList.remove('open');
     }
 
+    // ==========================================
+    // 6. REVOLVER ROULETTE LOGIC
+    // ==========================================
+    let currentWheelAngle = 0;
+    let isSpinning = false;
+
+    function initRevolverSvg() {
+      const group = document.getElementById('chambersGroup');
+      group.innerHTML = '';
+      const angles = [0, 60, 120, 180, 240, 300];
+      angles.forEach((deg, i) => {
+        const rad = (deg - 90) * (Math.PI / 180);
+        const cx = 100 + 50 * Math.cos(rad);
+        const cy = 100 + 50 * Math.sin(rad);
+        const isLive = (i === 0 || i === 3); // 2 golden live rounds
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', cx);
+        c.setAttribute('cy', cy);
+        c.setAttribute('r', '18');
+        c.setAttribute('fill', isLive ? '#c99432' : '#090a08');
+        c.setAttribute('stroke', isLive ? '#ffe299' : '#4a4840');
+        c.setAttribute('stroke-width', '2.5');
+        group.appendChild(c);
+
+        if (isLive) {
+          const primer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          primer.setAttribute('cx', cx);
+          primer.setAttribute('cy', cy);
+          primer.setAttribute('r', '6');
+          primer.setAttribute('fill', '#b81d1d');
+          group.appendChild(primer);
+        }
+      });
+    }
+
+    function spinRevolver() {
+      if (isSpinning) return;
+      const cost = 15;
+      if (state.ammo < cost) {
+        sfx.playClick(320);
+        showToast('Нужно минимум 15 патронов для ставки!', 'НЕЧЕМ ЗАРЯЖАТЬ');
+        return;
+      }
+
+      isSpinning = true;
+      state.ammo -= cost;
+      state.stats.spins = (state.stats.spins || 0) + 1;
+      saveState();
+      renderAll();
+
+      const btn = document.getElementById('spinBtn');
+      const resBox = document.getElementById('rouletteResult');
+      btn.disabled = true;
+      resBox.textContent = 'Барабан крутится...';
+
+      const targetChamber = Math.floor(Math.random() * 6);
+      const extraSpins = 360 * 4;
+      const targetAngle = (360 - targetChamber * 60) % 360;
+      const delta = extraSpins + ((targetAngle - (currentWheelAngle % 360) + 360) % 360);
+      currentWheelAngle += delta;
+
+      const svg = document.getElementById('cylinderSvg');
+      svg.style.transform = `rotate(${currentWheelAngle}deg)`;
+
+      // Realistic decelerating ticking clicks
+      const tickTimes = [80, 180, 300, 440, 600, 790, 1020, 1300, 1650];
+      tickTimes.forEach((t, idx) => {
+        setTimeout(() => {
+          sfx.playClick(1300 - idx * 45);
+          haptic('light');
+        }, t);
+      });
+
+      setTimeout(() => {
+        isSpinning = false;
+        btn.disabled = false;
+        const shift = getShiftInfo(getActiveDateObj());
+
+        if (targetChamber === 0 || targetChamber === 3) {
+          // JACKPOT LIVE ROUND
+          const win = 95;
+          state.ammo += win;
+          state.xp += 60;
+          sfx.playGunshot();
+          triggerBloodFlash();
+          animateAmmoBox();
+          haptic('heavy');
+          resBox.innerHTML = `<strong style="color: var(--ammo);">💥 ВЫСТРЕЛ В ДЕСЯТКУ! +${win} 🔫 и внеочередной подзатыльник для ${shift.leadAccusative}!</strong>`;
+          addLog(`Рулетка: <strong>Джекпот +${win} 🔫</strong>`);
+        } else if (targetChamber === 1 || targetChamber === 4) {
+          // SMALL WIN
+          const win = 35;
+          state.ammo += win;
+          sfx.playReload();
+          animateAmmoBox();
+          haptic('medium');
+          resBox.innerHTML = `<strong style="color: #a9db65;">🔫 Нашёл заначку: +${win} патронов в обойму!</strong>`;
+        } else {
+          // DRY FIRE
+          sfx.playClick(420);
+          haptic('medium');
+          resBox.innerHTML = `<span style="color: var(--ash);">*ЩЁЛК* — Осечка! ${shift.lead} сегодня чудом увернулся.</span>`;
+        }
+
+        saveState();
+        renderAll();
+      }, 2150);
+    }
+
+    // ==========================================
+    // 7. QUOTES, MEDALS & LOGS
+    // ==========================================
     function renderQuotes() {
       const grid = document.getElementById('quoteGrid');
       grid.innerHTML = '';
       QUOTES.forEach(q => {
         const btn = document.createElement('button');
         btn.className = 'quote-btn';
-        btn.innerHTML = `<span>«${q}»</span><span style="color: var(--ammo);">🔊</span>`;
-        btn.onclick = () => {
-          haptic('medium');
+        btn.innerHTML = `<span>«${q}»</span><span style="color: var(--blood-bright);">💥</span>`;
+        btn.onclick = (e) => {
+          sfx.playGunshot();
+          triggerBloodFlash();
+          haptic('heavy');
+          if (e && e.clientX) spawnBulletHole(e.clientX, e.clientY);
           showToast(`«${q}»`, 'ВЫСТРЕЛ В УПОР');
-          lastDecreeShareText = `💬 Азамат:
-«${q}»`;
         };
         grid.appendChild(btn);
       });
+    }
+
+    function renderMedals() {
+      const grid = document.getElementById('medalsGrid');
+      grid.innerHTML = '';
+      let unlockedCount = 0;
+
+      MEDALS.forEach(m => {
+        const isUnlocked = m.check(state);
+        if (isUnlocked) unlockedCount++;
+        const div = document.createElement('div');
+        div.className = 'medal-card' + (isUnlocked ? ' unlocked' : '');
+        div.innerHTML = `
+          <div class="medal-title">${m.title}</div>
+          <div class="medal-desc">${m.desc}</div>
+        `;
+        grid.appendChild(div);
+      });
+
+      document.getElementById('medalsCount').textContent = `${unlockedCount} / ${MEDALS.length}`;
     }
 
     function renderLogs() {
@@ -1625,6 +2559,7 @@ ${item.decree}`;
 
     // Navigation & Controls
     function switchTab(tabId, btnEl) {
+      sfx.playClick(950);
       haptic('light');
       document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1633,6 +2568,8 @@ ${item.decree}`;
     }
 
     function overrideWeekend() {
+      sfx.playGunshot();
+      triggerBloodFlash();
       haptic('heavy');
       weekendOverride = true;
       showToast('Режим выходного взломан! Пощады не будет.', 'ОХОТА ОТКРЫТА');
@@ -1640,6 +2577,7 @@ ${item.decree}`;
     }
 
     function setSimulatedDate(dateStr) {
+      sfx.playReload();
       haptic('light');
       simulatedDateStr = dateStr;
       weekendOverride = false;
@@ -1652,12 +2590,16 @@ ${item.decree}`;
         document.getElementById('simModeLabel').textContent = `Тест: ${dateStr}`;
         if (dateStr === '2027-01-04') document.getElementById('sim-rinat').classList.add('active');
         if (dateStr === '2027-01-06') document.getElementById('sim-anton').classList.add('active');
-        if (dateStr === '2027-01-09') document.getElementById('sim-sat').classList.add('active');
+        if (dateStr === '2027-01-09') {
+          document.getElementById('sim-sat').classList.add('active');
+          sfx.playZombieGroan();
+        }
       }
       renderAll();
     }
 
-    // Initial Render
+    // Init
+    initRevolverSvg();
     renderAll();
   </script>
 </body>
